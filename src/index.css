@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* CSS Reset untuk memastikan tampilan penuh di semua browser */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  /* Pastikan body dan html mengisi tinggi layar penuh */
+  height: 100%;
+  width: 100%;
+}
+
+/* Menghilangkan scrollbar di beberapa browser */
+body {
+  overflow-x: hidden;
+}
+
+/* Pastikan root element (tempat React app berada) juga penuh */
+#root {
+  height: 100%;
+  width: 100%;
+}
