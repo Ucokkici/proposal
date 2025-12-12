@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Heart, MapPin, Clock, Calendar, AlertCircle } from "lucide-react";
+import {
+  Heart,
+  MapPin,
+  Clock,
+  Calendar,
+  AlertCircle,
+  HeartCrack,
+} from "lucide-react";
 import emailjs from "@emailjs/browser";
 
 export default function DateProposal() {
@@ -10,7 +17,10 @@ export default function DateProposal() {
   const [mounted, setMounted] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
+  const [showRejection, setShowRejection] = useState(false);
+  const [isPressingSecret, setIsPressingSecret] = useState(false);
 
+  const pressTimer = useRef(null);
   const buttonContainerRef = useRef(null);
 
   useEffect(() => {
@@ -20,7 +30,7 @@ export default function DateProposal() {
 
   useEffect(() => {
     const handleMouseMove = (e) => {
-      if (showResult || isSending) return;
+      if (showResult || isSending || showRejection) return;
 
       const container = buttonContainerRef.current;
       if (!container) return;
@@ -49,7 +59,7 @@ export default function DateProposal() {
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [showResult, isSending]);
+  }, [showResult, isSending, showRejection]);
 
   const dateOptions = [
     {
@@ -130,7 +140,95 @@ export default function DateProposal() {
     }
   };
 
+  // SECRET: Long press pada tombol MAUUKKK untuk menolak
+  const handleSecretPressStart = () => {
+    setIsPressingSecret(true);
+    pressTimer.current = setTimeout(() => {
+      setShowRejection(true);
+    }, 1500); // 3 detik untuk reject
+  };
+
+  const handleSecretPressEnd = () => {
+    setIsPressingSecret(false);
+    clearTimeout(pressTimer.current);
+  };
+
   const selectedDetail = dateOptions.find((opt) => opt.id === selectedPlace);
+
+  // Tampilkan halaman penolakan rahasia
+  if (showRejection) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-blue-50 flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+        {/* Falling tears animation */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(10)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute text-xl sm:text-2xl"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `-20px`,
+                animation: `fall ${2 + Math.random() * 3}s ease-in infinite`,
+                animationDelay: `${Math.random() * 3}s`,
+              }}
+            >
+              💧
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 w-full max-w-2xl animate-[slideIn_0.5s_ease-out] relative mx-2 sm:mx-4">
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 text-3xl sm:text-4xl text-blue-200 opacity-20">
+            💔
+          </div>
+          <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 text-3xl sm:text-4xl text-gray-200 opacity-20">
+            😢
+          </div>
+
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="relative inline-block mb-4">
+              {/* Ganti dengan HeartCrack icon */}
+              <HeartCrack className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 text-blue-400 mx-auto animate-pulse" />
+              <div className="absolute inset-0 flex justify-center items-center">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-blue-200 rounded-full opacity-20 animate-ping"></div>
+              </div>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-gray-600 to-blue-600 bg-clip-text text-transparent mb-3 sm:mb-4">
+              Oh, Baiklah...
+            </h2>
+
+            <p className="text-gray-600 text-sm sm:text-base md:text-lg px-4 mb-4">
+              Proposal ini ditolak dengan cara yang...{" "}
+              <span className="italic">rahasia</span>.
+            </p>
+
+            <div className="w-16 h-1 bg-gradient-to-r from-transparent via-gray-300 to-transparent mx-auto"></div>
+          </div>
+
+          <div className="bg-gradient-to-r from-blue-50 via-slate-50 to-gray-50 p-5 sm:p-6 rounded-xl border border-blue-200 shadow-sm mb-5 sm:mb-6">
+            <p className="text-sm sm:text-base md:text-lg text-gray-700 leading-relaxed">
+              <strong className="text-gray-800">Gapapaa.</strong>
+              <br />
+              <span className="text-gray-600">
+                Maybe it's just not our time yet, but I’ll try again some other
+                day.
+                <br />
+                Thanks for the respond, I guess this is the path that feels
+                right for you now..
+              </span>
+            </p>
+          </div>
+
+          <div className="text-center">
+            <p className="text-xs sm:text-sm text-gray-400 italic">
+              "Kadang tidak apa-apa untuk mengatakan tidak..."
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (showResult) {
     return (
@@ -378,14 +476,24 @@ export default function DateProposal() {
         {/* Buttons responsif */}
         <div
           ref={buttonContainerRef}
-          className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center relative min-h-[80px] sm:min-h-[100px]"
+          className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center relative min-h-[140px] sm:min-h-[100px]"
         >
+          {/* SECRET BUTTON: Long press tombol MAUUKKK untuk menolak */}
           <button
             onClick={handleYes}
+            onMouseDown={handleSecretPressStart}
+            onMouseUp={handleSecretPressEnd}
+            onMouseLeave={handleSecretPressEnd}
+            onTouchStart={handleSecretPressStart}
+            onTouchEnd={handleSecretPressEnd}
             disabled={isSending}
-            className={`w-full sm:w-auto px-6 py-2.5 sm:px-8 sm:py-3 md:py-4 bg-gradient-to-r from-rose-500 to-purple-500 text-white rounded-full font-semibold text-sm sm:text-base md:text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover:from-rose-600 hover:to-purple-600 relative overflow-hidden ${
+            className={`w-full sm:w-auto px-6 py-2.5 sm:px-8 sm:py-3 md:py-4 bg-gradient-to-r from-rose-500 to-purple-500 text-white rounded-full font-semibold text-sm sm:text-base md:text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover:from-rose-600 hover:to-purple-600 relative overflow-hidden z-10 ${
               isSending ? "opacity-50 cursor-not-allowed" : ""
             }`}
+            style={{
+              opacity: isPressingSecret ? 0.6 : 1,
+              transition: "opacity 0.3s",
+            }}
           >
             <span className="relative z-10">
               {isSending ? "⏳ Mengirim..." : <b>MAUUKKK </b>}
@@ -395,7 +503,7 @@ export default function DateProposal() {
 
           <button
             disabled={isSending}
-            className={`w-auto px-4 py-1.5 sm:px-6 sm:py-2 md:px-8 md:py-4 bg-gray-300 text-gray-700 rounded-full font-semibold text-xs sm:text-sm md:text-lg shadow-lg transition-all duration-100 absolute sm:relative ${
+            className={`w-auto px-4 py-1.5 sm:px-6 sm:py-2 md:px-8 md:py-4 bg-gray-300 text-gray-700 rounded-full font-semibold text-xs sm:text-sm md:text-lg shadow-lg transition-all duration-100 absolute sm:relative top-16 sm:top-auto ${
               isNoHovered ? "scale-90" : "hover:scale-105"
             }`}
             style={{
@@ -407,10 +515,13 @@ export default function DateProposal() {
           </button>
         </div>
 
-        {/* Footer Note responsif */}
+        {/* Footer Note responsif dengan hint */}
         <div className="mt-4 sm:mt-6 md:mt-8 text-center">
           <p className="text-xs sm:text-sm text-gray-500 italic">
-            <b>Selamat mencobaa</b>
+            <b>
+              Selamat mencoba. "Jangan terlalu cepat menjawab YA", coba tahan
+              dulu sapaannya, siapa tahu ada jalan lain."
+            </b>
           </p>
         </div>
       </div>
